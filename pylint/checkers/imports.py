@@ -106,7 +106,10 @@ def _get_first_import(
         if first.scope() is node.scope() and first.fromlineno > node.fromlineno:
             continue
         if isinstance(first, nodes.Import):
-            if any(fullname == iname[0] for iname in first.names):
+            # A relative import (level) imports from the current package:
+            # it is never the same module as an absolute import of the
+            # same name, e.g. ``from . import json`` vs ``import json``.
+            if not level and any(fullname == iname[0] for iname in first.names):
                 found = True
                 break
             for imported_name, imported_alias in first.names:

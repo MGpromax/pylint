@@ -1,0 +1,5 @@
+Fix a false positive for ``reimported`` when a relative import is aliased to
+avoid a name clash with an absolute import of the same name, such as
+``from . import json as my_json`` after ``import json``.
+
+Closes #11353

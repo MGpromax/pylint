@@ -92,6 +92,26 @@ class TestImportsChecker(CheckerTestCase):
         assert len(output.split("\n")) == 5
         assert errors == ""
 
+    @staticmethod
+    def test_reimported_no_fp_for_relative_import_alias(
+        capsys: CaptureFixture[str],
+    ) -> None:
+        """A relative import aliased to avoid a name clash is not a reimport.
+
+        https://github.com/pylint-dev/pylint/issues/11353
+        """
+        Run(
+            [
+                os.path.join(REGR_DATA, "reimport_relative"),
+                "-d all",
+                "-e reimported",
+            ],
+            exit=False,
+        )
+        output, _ = capsys.readouterr()
+        assert "Reimport 're'" in output
+        assert "Reimport 'json'" not in output
+
     def test_wildcard_import_init(self) -> None:
         context_file = os.path.join(REGR_DATA, "dummy_wildcard.py")
 
